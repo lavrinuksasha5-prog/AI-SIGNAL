@@ -3,22 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PULSE // POCKET TERMINAL</title>
+  <title>PULSE // TERMINAL</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #07080d;
-      --surface: rgba(17, 20, 32, 0.72);
-      --surface-strong: rgba(24, 28, 45, 0.9);
+      --bg: #06070c;
+      --surface: rgba(16, 20, 34, 0.76);
+      --surface-2: rgba(24, 29, 48, 0.92);
       --border: rgba(255, 255, 255, 0.09);
-      --text: #f5f7ff;
-      --muted: #8f96b2;
-      --green: #19e69b;
-      --green-glow: rgba(25, 230, 155, 0.35);
-      --red: #ff4d6d;
-      --red-glow: rgba(255, 77, 109, 0.35);
-      --accent: #7c5cff;
+      --border-bright: rgba(255, 255, 255, 0.18);
+      --text: #f6f8ff;
+      --muted: #8b93b2;
+      --green: #16e69b;
+      --green-soft: rgba(22, 230, 155, 0.15);
+      --green-glow: rgba(22, 230, 155, 0.34);
+      --red: #ff486b;
+      --red-soft: rgba(255, 72, 107, 0.15);
+      --red-glow: rgba(255, 72, 107, 0.34);
+      --amber: #ffbe3b;
+      --amber-soft: rgba(255, 190, 59, 0.15);
       --cyan: #00d4ff;
+      --purple: #7d5cff;
     }
 
     * {
@@ -37,93 +42,74 @@
       position: relative;
     }
 
-    /* Живые переливающиеся градиенты */
-    .ambient-bg {
+    /* Живые переливающиеся градиенты (GPU-ускорение) */
+    .bg-mesh {
       position: fixed;
       inset: 0;
       z-index: 0;
-      overflow: hidden;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 0%, #141933 0%, #07080d 70%);
+      overflow: hidden;
+      background: radial-gradient(circle at 50% -10%, #161d3b 0%, #06070c 72%);
     }
 
-    .blob {
+    .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(85px);
-      opacity: 0.48;
-      transform: translate3d(0, 0, 0);
+      filter: blur(90px);
+      opacity: 0.45;
       will-change: transform;
     }
 
-    .blob-1 {
+    .orb-1 {
       width: 340px;
       height: 340px;
-      background: linear-gradient(135deg, var(--accent), var(--cyan));
       top: -90px;
       left: -80px;
-      animation: float1 11s ease-in-out infinite alternate;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      animation: orbMove1 12s ease-in-out infinite alternate;
     }
 
-    .blob-2 {
+    .orb-2 {
       width: 320px;
       height: 320px;
-      background: linear-gradient(135deg, var(--green), #0099ff);
-      bottom: 8%;
-      right: -90px;
-      animation: float2 13s ease-in-out infinite alternate;
+      bottom: 6%;
+      right: -95px;
+      background: linear-gradient(135deg, var(--green), #0088ff);
+      animation: orbMove2 14s ease-in-out infinite alternate;
     }
 
-    .blob-3 {
-      width: 260px;
-      height: 260px;
-      background: linear-gradient(135deg, #ff3cac, var(--accent));
-      top: 42%;
-      left: 25%;
-      opacity: 0.25;
-      animation: float3 15s ease-in-out infinite alternate;
+    .orb-3 {
+      width: 250px;
+      height: 250px;
+      top: 40%;
+      left: 28%;
+      opacity: 0.24;
+      background: linear-gradient(135deg, #ff3cac, var(--purple));
+      animation: orbMove3 16s ease-in-out infinite alternate;
     }
 
-    @keyframes float1 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(65px, 55px) scale(1.18); }
+    @keyframes orbMove1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(68px, 52px, 0) scale(1.16); }
     }
-    @keyframes float2 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-70px, -60px) scale(1.15); }
+    @keyframes orbMove2 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-65px, -55px, 0) scale(1.14); }
     }
-    @keyframes float3 {
-      0% { transform: translate(0, 0) scale(0.95); }
-      100% { transform: translate(40px, -50px) scale(1.2); }
+    @keyframes orbMove3 {
+      0% { transform: translate3d(0, 0, 0) scale(0.95); }
+      100% { transform: translate3d(42px, -48px, 0) scale(1.18); }
     }
 
-    .app {
+    .shell {
       position: relative;
       z-index: 1;
-      max-width: 460px;
+      max-width: 470px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding: 18px 16px 36px;
+      padding: 14px 14px 96px;
       display: flex;
       flex-direction: column;
-    }
-
-    .screen {
-      display: none;
-      opacity: 0;
-      transform: translateY(14px) scale(0.985);
-      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .screen.active {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .screen.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
     }
 
     .glass {
@@ -132,75 +118,93 @@
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border);
       border-radius: 22px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
-    /* Экран входа */
-    .brand-header {
+    .view {
+      display: none;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .view.shown {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Вход */
+    .login-hero {
       text-align: center;
-      margin-top: 12px;
+      margin-top: 18px;
       margin-bottom: 6px;
     }
 
-    .brand-badge {
+    .chip {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      background: rgba(124, 92, 255, 0.16);
-      border: 1px solid rgba(124, 92, 255, 0.4);
-      color: #c7b8ff;
+      background: rgba(125, 92, 255, 0.16);
+      border: 1px solid rgba(125, 92, 255, 0.38);
+      color: #cbbcff;
       margin-bottom: 12px;
     }
 
-    .pulse-dot {
+    .dot-live {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--green);
       box-shadow: 0 0 12px var(--green);
-      animation: blink 1.6s infinite;
+      animation: pulseDot 1.6s infinite;
     }
 
-    @keyframes blink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.75); }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.72); opacity: 0.45; }
     }
 
-    h1 {
-      font-size: 27px;
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #ffffff, #b9c5ff, #6fffe9, #ffffff);
+    .title-grad {
+      font-size: 28px;
+      font-weight: 850;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      background: linear-gradient(95deg, #ffffff, #b8c7ff, #68ffdf, #ffffff);
       background-size: 220% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: shimmerText 6s linear infinite;
+      animation: gradShift 6s linear infinite;
     }
 
-    @keyframes shimmerText {
+    @keyframes gradShift {
       0% { background-position: 0% center; }
       100% { background-position: 220% center; }
     }
 
-    .subtitle {
+    .sub {
       color: var(--muted);
-      font-size: 13.5px;
-      margin-top: 8px;
+      font-size: 13px;
       line-height: 1.45;
+      margin-top: 8px;
     }
 
-    .login-card {
-      padding: 20px;
+    .card-pad {
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .field {
@@ -210,59 +214,57 @@
     }
 
     .field label {
-      font-size: 12px;
-      color: var(--muted);
+      font-size: 11.5px;
       font-weight: 600;
+      color: var(--muted);
     }
 
     .input {
       width: 100%;
-      padding: 13px 15px;
+      padding: 13px 14px;
       border-radius: 14px;
-      background: rgba(8, 10, 18, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(7, 9, 16, 0.82);
+      border: 1px solid var(--border);
       color: var(--text);
-      font-size: 15px;
+      font-size: 14.5px;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .input:focus {
       border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.16);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
     }
 
-    .btn-primary {
-      position: relative;
-      overflow: hidden;
+    .btn-grad {
       width: 100%;
-      padding: 15px 18px;
+      padding: 14px 16px;
       border: none;
-      border-radius: 16px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #061018;
+      border-radius: 15px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #051118;
       cursor: pointer;
-      background: linear-gradient(120deg, var(--green), var(--cyan), var(--accent), var(--green));
-      background-size: 250% 250%;
-      animation: gradientFlow 5s ease infinite;
-      box-shadow: 0 10px 28px rgba(0, 212, 255, 0.28);
-      transition: transform 0.14s ease, filter 0.2s ease;
+      background: linear-gradient(120deg, var(--green), var(--cyan), var(--purple), var(--green));
+      background-size: 260% 260%;
+      animation: btnFlow 5s ease infinite;
+      box-shadow: 0 10px 26px rgba(0, 212, 255, 0.25);
+      transition: transform 0.14s ease;
     }
 
-    .btn-primary:active {
-      transform: scale(0.97);
+    .btn-grad:active {
+      transform: scale(0.975);
     }
 
-    @keyframes gradientFlow {
+    @keyframes btnFlow {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
 
-    .hint-box {
-      padding: 12px 14px;
-      border-radius: 14px;
+    .note {
+      padding: 11px 13px;
+      border-radius: 13px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px dashed rgba(255, 255, 255, 0.14);
       font-size: 12px;
@@ -270,516 +272,884 @@
       line-height: 1.45;
     }
 
-    .hint-box code {
+    .note code {
       color: var(--green);
       font-weight: 700;
     }
 
-    /* Верхняя панель терминала */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      gap: 10px;
-    }
-
-    .user-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .user-name {
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .role-pill {
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(25, 230, 155, 0.16);
-      color: var(--green);
-      border: 1px solid rgba(25, 230, 155, 0.35);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .balance-val {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .mode-switch {
-      display: flex;
-      background: rgba(7, 9, 16, 0.8);
-      padding: 3px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .mode-btn.active.demo {
-      background: rgba(0, 212, 255, 0.2);
-      color: var(--cyan);
-    }
-
-    .mode-btn.active.real {
-      background: rgba(25, 230, 155, 0.22);
-      color: var(--green);
-    }
-
-    /* Сканер / статус */
-    .scanner-bar {
+    /* Шапка */
+    .header {
       padding: 11px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12.5px;
+      gap: 8px;
     }
 
-    .scanner-left {
+    .user-row {
       display: flex;
       align-items: center;
-      gap: 9px;
-      color: #dce3ff;
-      font-weight: 600;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    .radar {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid rgba(0, 212, 255, 0.25);
-      border-top-color: var(--cyan);
-      animation: spin 1s linear infinite;
+    .tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .tag-admin {
+      background: rgba(22, 230, 155, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(22, 230, 155, 0.35);
     }
 
-    .btn-mini {
-      background: rgba(255, 255, 255, 0.07);
+    .tag-user {
+      background: rgba(0, 212, 255, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+    }
+
+    .bal-big {
+      font-size: 18px;
+      font-weight: 850;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    .seg {
+      display: flex;
+      background: rgba(6, 8, 15, 0.85);
+      padding: 3px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg button.active.demo {
+      background: rgba(0, 212, 255, 0.2);
+      color: var(--cyan);
+    }
+
+    .seg button.active.real {
+      background: rgba(22, 230, 155, 0.22);
+      color: var(--green);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       color: var(--text);
       font-size: 11.5px;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 10px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 11px;
       cursor: pointer;
-      transition: transform 0.12s, background 0.2s;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
-    .btn-mini:active {
-      transform: scale(0.95);
+    .btn-ghost:active {
+      transform: scale(0.96);
     }
 
-    /* Переливающаяся карточка сигнала */
-    .signal-border {
+    .btn-ghost.active-pill {
+      background: rgba(0, 212, 255, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Кнопка сканера всего рынка */
+    .scan-trigger {
       position: relative;
-      border-radius: 24px;
-      padding: 1.5px;
-      background: linear-gradient(120deg, rgba(25, 230, 155, 0.65), rgba(0, 212, 255, 0.65), rgba(124, 92, 255, 0.75), rgba(25, 230, 155, 0.65));
+      padding: 1px;
+      border-radius: 18px;
+      background: linear-gradient(120deg, var(--cyan), var(--purple), var(--green), var(--cyan));
       background-size: 300% 300%;
-      animation: borderShift 6s linear infinite;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      animation: btnFlow 5.5s ease infinite;
+      box-shadow: 0 10px 28px rgba(0, 212, 255, 0.2);
     }
 
-    @keyframes borderShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .signal-card {
-      background: rgba(13, 16, 28, 0.94);
-      border-radius: 22.5px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .signal-top {
+    .scan-trigger-inner {
+      background: rgba(12, 16, 29, 0.94);
+      border-radius: 17px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.14s ease;
     }
 
-    .pair-wrap {
+    .scan-trigger-inner:active {
+      transform: scale(0.985);
+    }
+
+    .scan-title {
+      font-size: 14px;
+      font-weight: 800;
       display: flex;
       align-items: center;
+      gap: 8px;
+    }
+
+    .scan-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge-go {
+      padding: 7px 12px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Блок графика и активной сделки */
+    .chart-box {
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
       gap: 10px;
     }
 
-    .pair-title {
-      font-size: 18px;
-      font-weight: 800;
+    .pair-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .otc-tag {
+    .pair-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pair-name {
+      font-size: 18px;
+      font-weight: 850;
+    }
+
+    .market-pill {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       padding: 3px 7px;
       border-radius: 7px;
-      background: rgba(124, 92, 255, 0.2);
-      color: #c8b9ff;
+      background: rgba(125, 92, 255, 0.22);
+      color: #cbbcff;
     }
 
-    .winrate-badge {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--green);
-      background: rgba(25, 230, 155, 0.12);
-      border: 1px solid rgba(25, 230, 155, 0.28);
+    .verdict-pill {
+      font-size: 11.5px;
+      font-weight: 800;
       padding: 5px 10px;
       border-radius: 10px;
     }
 
-    canvas#chart {
-      width: 100%;
-      height: 128px;
-      border-radius: 14px;
-      background: rgba(7, 9, 16, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      display: block;
+    .v-good {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(22, 230, 155, 0.35);
     }
 
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .v-mid {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid rgba(255, 190, 59, 0.35);
     }
 
-    .metric {
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 13px;
-      padding: 9px 10px;
+    .v-bad {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(255, 72, 107, 0.35);
     }
 
-    .metric-label {
-      font-size: 10.5px;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-
-    .metric-value {
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .dir-call { color: var(--green); }
-    .dir-put { color: var(--red); }
-
-    /* Выбор суммы сделки */
-    .amount-row {
+    .exp-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-
-    .amount-presets {
-      display: flex;
       gap: 6px;
-      flex: 1;
     }
 
-    .preset-btn {
-      flex: 1;
-      padding: 9px 0;
-      border-radius: 11px;
+    .exp-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .exp-list {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .exp-btn {
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 9px;
       cursor: pointer;
       transition: all 0.16s ease;
     }
 
-    .preset-btn.active {
+    .exp-btn.active {
       background: rgba(0, 212, 255, 0.2);
       border-color: var(--cyan);
       color: var(--cyan);
     }
 
-    .amount-input-wrap {
-      display: flex;
-      align-items: center;
-      background: rgba(8, 10, 18, 0.8);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 0 10px;
-      width: 98px;
+    canvas#liveChart {
+      width: 100%;
+      height: 196px;
+      border-radius: 15px;
+      background: rgba(6, 8, 15, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: block;
     }
 
-    .amount-input-wrap span {
+    .trade-hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hud-cell {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .hud-k {
+      font-size: 10px;
       color: var(--muted);
-      font-weight: 700;
-      font-size: 13px;
+      margin-bottom: 2px;
     }
 
-    .amount-input-wrap input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--text);
+    .hud-v {
+      font-size: 13.5px;
       font-weight: 800;
-      font-size: 13px;
-      padding: 9px 4px;
-      outline: none;
-      text-align: right;
     }
 
-    /* Кнопка входа в сделку */
-    .trade-btn {
-      width: 100%;
-      padding: 16px;
-      border: none;
-      border-radius: 16px;
-      font-size: 15.5px;
-      font-weight: 800;
-      letter-spacing: 0.01em;
-      cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.25s ease, opacity 0.2s ease;
-    }
+    .c-green { color: var(--green); }
+    .c-red { color: var(--red); }
+    .c-cyan { color: var(--cyan); }
+    .c-amber { color: var(--amber); }
 
-    .trade-btn:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    .trade-btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .trade-btn.call {
-      background: linear-gradient(135deg, #19e69b, #00c48c);
-      color: #04140e;
-      box-shadow: 0 12px 28px var(--green-glow);
-    }
-
-    .trade-btn.put {
-      background: linear-gradient(135deg, #ff4d6d, #d92650);
-      color: #ffffff;
-      box-shadow: 0 12px 28px var(--red-glow);
-    }
-
-    /* Лог сделок */
-    .history-card {
-      padding: 14px 16px;
+    /* Управление суммой и вход */
+    .control-box {
+      padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .history-head {
+    .amt-line {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
+      gap: 7px;
+    }
+
+    .presets {
+      display: flex;
+      gap: 5px;
+      flex: 1;
+    }
+
+    .p-btn {
+      flex: 1;
+      padding: 9px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .p-btn.active {
+      background: rgba(0, 212, 255, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .amt-box {
+      display: flex;
+      align-items: center;
+      width: 94px;
+      background: rgba(6, 8, 15, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 9px;
+    }
+
+    .amt-box span {
+      color: var(--muted);
+      font-size: 12.5px;
       font-weight: 700;
     }
 
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 170px;
-      overflow-y: auto;
+    .amt-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 3px;
+      text-align: right;
+      outline: none;
     }
 
-    .history-item {
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-dir {
+      padding: 14px 12px;
+      border: none;
+      border-radius: 15px;
+      font-size: 14px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.2s ease;
+    }
+
+    .btn-dir:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-dir:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-call {
+      background: linear-gradient(135deg, #16e69b, #00c48c);
+      color: #04150e;
+      box-shadow: 0 10px 24px var(--green-glow);
+    }
+
+    .btn-put {
+      background: linear-gradient(135deg, #ff486b, #d8234b);
+      color: #ffffff;
+      box-shadow: 0 10px 24px var(--red-glow);
+    }
+
+    /* Оверлей сканера всего рынка */
+    .scanner-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(5, 7, 13, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .scanner-modal.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .scanner-panel {
+      width: 100%;
+      max-width: 450px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border: 1px solid var(--border-bright);
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .radar-stage {
+      background: rgba(6, 8, 15, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .radar-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      font-size: 12.5px;
-      animation: popIn 0.28s ease;
     }
 
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(6px); }
+    .radar-pair {
+      font-size: 20px;
+      font-weight: 850;
+    }
+
+    .radar-pct {
+      font-size: 20px;
+      font-weight: 850;
+      color: var(--cyan);
+    }
+
+    .prog-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--green));
+      transition: width 0.18s ease;
+    }
+
+    .pair-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 118px;
+      overflow-y: auto;
+    }
+
+    .p-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      transition: all 0.14s ease;
+    }
+
+    .p-chip.scanning {
+      background: rgba(0, 212, 255, 0.2);
+      border-color: var(--cyan);
+      color: #fff;
+      transform: scale(1.03);
+    }
+
+    .p-chip.skip {
+      opacity: 0.52;
+    }
+
+    .p-chip.hit {
+      background: var(--green-soft);
+      border-color: rgba(22, 230, 155, 0.45);
+      color: var(--green);
+    }
+
+    /* Вкладка Догонка */
+    .mart-table {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mart-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+    }
+
+    .mart-row.current {
+      background: rgba(0, 212, 255, 0.12);
+      border-color: rgba(0, 212, 255, 0.45);
+    }
+
+    /* История */
+    .hist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .hist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12px;
+      animation: fadeUp 0.22s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .win { color: var(--green); font-weight: 800; }
-    .loss { color: var(--red); font-weight: 800; }
-    .pending { color: var(--cyan); font-weight: 700; }
+    /* Нижняя навигация */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 442px;
+      z-index: 25;
+      padding: 6px;
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(12, 15, 27, 0.9);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-bright);
+      border-radius: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    }
 
-    /* Тост */
+    .bottom-nav.visible {
+      display: grid;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: 13px;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
     .toast {
       position: fixed;
-      bottom: 20px;
+      top: 16px;
       left: 50%;
-      transform: translateX(-50%) translateY(24px);
-      background: rgba(20, 24, 38, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      transform: translate3d(-50%, -18px, 0);
+      z-index: 60;
+      background: rgba(16, 20, 34, 0.96);
+      border: 1px solid var(--border-bright);
       color: var(--text);
-      padding: 11px 16px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 10px 15px;
+      border-radius: 13px;
+      font-size: 12.5px;
+      font-weight: 700;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 50;
+      transition: opacity 0.22s ease, transform 0.22s ease;
       white-space: nowrap;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
     }
 
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translate3d(-50%, 0, 0);
     }
   </style>
 </head>
 <body>
-  <div class="ambient-bg">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-  </div>
-
-  <div class="app">
-    <!-- ЭКРАН ВХОДА -->
-    <section id="loginScreen" class="screen active visible">
-      <div class="brand-header">
-        <div class="brand-badge">
-          <span class="pulse-dot"></span>
-          POCKET TERMINAL // MINI APP
-        </div>
-        <h1>PULSE SIGNAL ENGINE</h1>
-        <p class="subtitle">Подключи аккаунт Pocket Option, чтобы ловить отборные сетапы и заходить в сделку в одно касание.</p>
-      </div>
-
-      <div class="glass login-card">
-        <div class="field">
-          <label for="emailInput">E-mail аккаунта Pocket Option</label>
-          <input id="emailInput" class="input" type="email" placeholder="admin@pulse.club или trader@mail.com" autocomplete="username" />
-        </div>
-
-        <div class="field">
-          <label for="passwordInput">Пароль</label>
-          <input id="passwordInput" class="input" type="password" placeholder="Введите пароль" autocomplete="current-password" />
-        </div>
-
-        <button id="loginBtn" class="btn-primary">Войти в терминал</button>
-
-        <div class="hint-box">
-          Режим администратора: пароль <code>7777</code> открывает аккаунт с балансом <code>$10,000.00</code>. Для обычного теста подойдёт любой e-mail и пароль.
-        </div>
-      </div>
-    </section>
-
-    <!-- ЭКРАН ТЕРМИНАЛА -->
-    <section id="terminalScreen" class="screen">
-      <div class="glass topbar">
-        <div class="user-info">
-          <div class="user-name">
-            <span id="userLabel">Trader</span>
-            <span id="roleBadge" class="role-pill">DEMO</span>
-          </div>
-          <div id="balanceDisplay" class="balance-val">$10,000.00</div>
-        </div>
-
-        <div style="display:flex; align-items:center; gap:8px;">
-          <div class="mode-switch">
-            <button id="demoModeBtn" class="mode-btn demo active" type="button">DEMO</button>
-            <button id="realModeBtn" class="mode-btn real" type="button">REAL</button>
-          </div>
-          <button id="logoutBtn" class="btn-mini" type="button">Выход</button>
-        </div>
-      </div>
-
-      <div class="glass scanner-bar">
-        <div class="scanner-left">
-          <div class="radar"></div>
-          <span id="scannerText">Сканер подбирает лучший сетап...</span>
-        </div>
-        <button id="nextSignalBtn" class="btn-mini" type="button">Новый сигнал</button>
-      </div>
-
-      <div class="signal-border">
-        <div class="signal-card">
-          <div class="signal-top">
-            <div class="pair-wrap">
-              <span id="pairName" class="pair-title">EUR/USD</span>
-              <span id="pairType" class="otc-tag">OTC</span>
-            </div>
-            <span id="winrateTag" class="winrate-badge">Индекс сетапа: 88%</span>
-          </div>
-
-          <canvas id="chart" width="400" height="128"></canvas>
-
-          <div class="metrics">
-            <div class="metric">
-              <div class="metric-label">Направление</div>
-              <div id="dirValue" class="metric-value dir-call">CALL ↑</div>
-            </div>
-            <div class="metric">
-              <div class="metric-label">Экспирация</div>
-              <div id="expValue" class="metric-value">3 мин</div>
-            </div>
-            <div class="metric">
-              <div class="metric-label">Окно входа</div>
-              <div id="timerValue" class="metric-value">24 сек</div>
-            </div>
-          </div>
-
-          <div class="amount-row">
-            <div class="amount-presets">
-              <button class="preset-btn" data-amt="25" type="button">$25</button>
-              <button class="preset-btn active" data-amt="100" type="button">$100</button>
-              <button class="preset-btn" data-amt="250" type="button">$250</button>
-              <button class="preset-btn" data-amt="500" type="button">$500</button>
-            </div>
-            <div class="amount-input-wrap">
-              <span>$</span>
-              <input id="amountInput" type="number" min="1" step="1" value="100" />
-            </div>
-          </div>
-
-          <button id="executeTradeBtn" class="trade-btn call" type="button">
-            Войти в сделку · $100
-          </button>
-        </div>
-      </div>
-
-      <div class="glass history-card">
-        <div class="history-head">
-          <span>Сделки терминала</span>
-          <span id="statsSummary" style="color: var(--muted); font-size: 12px;">0 сделок</span>
-        </div>
-        <div id="historyList" class="history-list">
-          <div class="hint-box" style="text-align:center;">Нажми кнопку входа выше, чтобы открыть первую сделку.</div>
-        </div>
-      </div>
-    </section>
+  <div class="bg-mesh">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
   </div>
 
   <div id="toast" class="toast"></div>
+
+  <div class="shell">
+    <!-- ЭКРАН ВХОДА -->
+    <section id="loginView" class="view active shown">
+      <div class="login-hero">
+        <div class="chip"><span class="dot-live"></span>PULSE TERMINAL // LIVE ENGINE</div>
+        <h1 class="title-grad">СКАНЕР И СДЕЛКИ В РЕАЛЬНОМ ВРЕМЕНИ</h1>
+        <p class="sub">Радар по всему рынку, живая отрисовка входа и экспирации на графике, модуль догонки и мгновенный вход.</p>
+      </div>
+
+      <div class="glass card-pad">
+        <div class="field">
+          <label for="loginEmail">Логин или E-mail</label>
+          <input id="loginEmail" class="input" type="text" placeholder="admin или trader@pulse.io" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Пароль</label>
+          <input id="loginPass" class="input" type="password" placeholder="Введите пароль" autocomplete="current-password" />
+        </div>
+        <button id="loginSubmit" class="btn-grad" type="button">Войти в терминал</button>
+        <div class="note">
+          Пароль администратора <code>7777</code> открывает доступ с балансом <code>$10,000.00</code>. Для теста можно ввести любой логин и пароль.
+        </div>
+      </div>
+    </section>
+
+    <!-- ОБЩАЯ ШАПКА ДЛЯ АВТОРИЗОВАННЫХ ВКЛАДОК -->
+    <div id="topBar" class="glass header" style="display:none; margin-bottom: 12px;">
+      <div>
+        <div class="user-row">
+          <span id="topUser">TRADER</span>
+          <span id="topRole" class="tag tag-user">DEMO</span>
+        </div>
+        <div id="topBalance" class="bal-big">$10,000.00</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <div class="seg">
+          <button id="btnModeDemo" class="demo active" type="button">DEMO</button>
+          <button id="btnModeReal" class="real" type="button">REAL</button>
+        </div>
+        <button id="btnLogout" class="btn-ghost" type="button">Выход</button>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 1: ТЕРМИНАЛ И ЖИВАЯ СДЕЛКА -->
+    <section id="tabTerminal" class="view">
+      <div class="scan-trigger">
+        <div id="openScannerBtn" class="scan-trigger-inner">
+          <div>
+            <div class="scan-title"><span class="dot-live"></span>Проанализировать рынок</div>
+            <div id="scannerHint" class="scan-sub">Поочерёдный проход по парам · Режим: Снайпер (85%+)</div>
+          </div>
+          <div class="badge-go">СКАНЕР</div>
+        </div>
+      </div>
+
+      <div class="glass chart-box">
+        <div class="pair-bar">
+          <div class="pair-main">
+            <span id="curPair" class="pair-name">EUR/USD</span>
+            <span id="curMarket" class="market-pill">OTC</span>
+          </div>
+          <span id="curVerdict" class="verdict-pill v-good">Подходит · 89%</span>
+        </div>
+
+        <div class="exp-strip">
+          <span class="exp-label">Экспирация:</span>
+          <div class="exp-list" id="expButtons">
+            <button class="exp-btn" data-sec="15" type="button">15s</button>
+            <button class="exp-btn" data-sec="30" type="button">30s</button>
+            <button class="exp-btn active" data-sec="60" type="button">1m</button>
+            <button class="exp-btn" data-sec="120" type="button">2m</button>
+            <button class="exp-btn" data-sec="180" type="button">3m</button>
+            <button class="exp-btn" data-sec="300" type="button">5m</button>
+          </div>
+        </div>
+
+        <canvas id="liveChart" width="430" height="196"></canvas>
+
+        <div class="trade-hud">
+          <div class="hud-cell">
+            <div class="hud-k">Статус сетапа / сделки</div>
+            <div id="hudStatus" class="hud-v c-green">Готов к входу</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-k">До экспирации</div>
+            <div id="hudTimer" class="hud-v c-cyan">01:00</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-k">Выплата / Шаг</div>
+            <div id="hudPayout" class="hud-v">92% · Шаг 1</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass control-box">
+        <div class="amt-line">
+          <div class="presets">
+            <button class="p-btn" data-val="25" type="button">$25</button>
+            <button class="p-btn active" data-val="100" type="button">$100</button>
+            <button class="p-btn" data-val="250" type="button">$250</button>
+            <button class="p-btn" data-val="500" type="button">$500</button>
+          </div>
+          <div class="amt-box">
+            <span>$</span>
+            <input id="tradeAmount" type="number" min="1" step="1" value="100" />
+          </div>
+        </div>
+
+        <div class="action-grid">
+          <button id="btnCall" class="btn-dir btn-call" type="button">CALL ↑ · ВВЕРХ</button>
+          <button id="btnPut" class="btn-dir btn-put" type="button">PUT ↓ · ВНИЗ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: ДОГОНКА -->
+    <section id="tabMartingale" class="view">
+      <div class="glass card-pad">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <div style="font-size:16px; font-weight:850;">Модуль догонки</div>
+            <div class="sub" style="margin-top:2px;">Расчёт шагов под выплату пары и контроль риска</div>
+          </div>
+          <button id="toggleAutoMart" class="btn-ghost active-pill" type="button">Авто-шаг: ВКЛ</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field">
+            <label for="baseStakeInput">Базовая ставка ($)</label>
+            <input id="baseStakeInput" class="input" type="number" min="1" value="100" />
+          </div>
+          <div class="field">
+            <label for="martMultInput">Множитель догонки</label>
+            <input id="martMultInput" class="input" type="number" min="1.2" max="4" step="0.1" value="2.1" />
+          </div>
+          <div class="field">
+            <label for="martStepsInput">Макс. шагов</label>
+            <input id="martStepsInput" class="input" type="number" min="1" max="6" value="4" />
+          </div>
+          <div class="field">
+            <label for="payoutInput">Выплата брокера (%)</label>
+            <input id="payoutInput" class="input" type="number" min="50" max="99" value="92" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button id="resetMartBtn" class="btn-ghost" style="flex:1; padding:10px;" type="button">Сбросить на Шаг 1</button>
+          <button id="applyMartBtn" class="btn-grad" style="flex:1.4; padding:10px;" type="button">Применить к сделке</button>
+        </div>
+      </div>
+
+      <div class="glass card-pad">
+        <div style="display:flex; align-items:center; justify-content:space-between; font-size:12.5px; font-weight:700;">
+          <span>Лесенка шагов</span>
+          <span id="martTotalRisk" class="c-amber">Суммарный риск: $0</span>
+        </div>
+        <div id="martLadder" class="mart-table"></div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: ИСТОРИЯ И СТАТИСТИКА -->
+    <section id="tabHistory" class="view">
+      <div class="glass card-pad">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span style="font-size:15px; font-weight:850;">Статистика сессии</span>
+          <button id="clearHistoryBtn" class="btn-ghost" type="button">Очистить</button>
+        </div>
+        <div class="trade-hud">
+          <div class="hud-cell">
+            <div class="hud-k">Всего сделок</div>
+            <div id="stTotal" class="hud-v">0</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-k">Винрейт</div>
+            <div id="stWinrate" class="hud-v c-green">0%</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-k">Чистый PnL</div>
+            <div id="stPnl" class="hud-v">$0.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass card-pad">
+        <div style="font-size:13px; font-weight:800;">Журнал сделок</div>
+        <div id="historyContainer" class="hist-list">
+          <div class="note" style="text-align:center;">Открытые и завершённые сделки появятся здесь.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО СКАНЕРА ВСЕГО РЫНКА -->
+  <div id="scannerModal" class="scanner-modal">
+    <div class="glass scanner-panel">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <div style="font-size:16px; font-weight:850;">Радар рынка</div>
+          <div id="scanSubStatus" class="sub" style="margin-top:2px;">Готов к поочерёдному перебору активов</div>
+        </div>
+        <button id="closeScannerBtn" class="btn-ghost" type="button">Закрыть</button>
+      </div>
+
+      <div class="mode-pills">
+        <button class="btn-ghost active-pill" data-mkt="ALL" type="button">Все рынки</button>
+        <button class="btn-ghost" data-mkt="OTC" type="button">Только OTC</button>
+        <button class="btn-ghost" data-mkt="FOREX" type="button">Forex</button>
+      </div>
+
+      <div class="mode-pills">
+        <button class="btn-ghost active-pill" data-prof="SNIPER" type="button">Снайпер (85%+)</button>
+        <button class="btn-ghost" data-prof="FLOW" type="button">Активный поток (74%+)</button>
+        <button class="btn-ghost" data-prof="TREND" type="button">Тренд / Импульс</button>
+      </div>
+
+      <div class="radar-stage">
+        <div class="radar-top">
+          <div>
+            <div id="radarPair" class="radar-pair">Ожидание запуска</div>
+            <div id="radarCheckStep" class="sub" style="margin-top:2px;">Нажми «Запустить сканер» для поиска сетапа</div>
+          </div>
+          <div id="radarScore" class="radar-pct">--%</div>
+        </div>
+        <div class="prog-track">
+          <div id="radarProgress" class="prog-fill"></div>
+        </div>
+      </div>
+
+      <div id="pairChips" class="pair-chips"></div>
+
+      <div style="display:flex; gap:8px;">
+        <button id="runScanBtn" class="btn-grad" style="flex:1.4;" type="button">Запустить сканер</button>
+        <button id="useFoundBtn" class="btn-ghost" style="flex:1; padding:12px;" type="button">Взять сигнал</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav id="bottomNav" class="bottom-nav">
+    <button class="nav-btn active" data-tab="tabTerminal" type="button">Терминал</button>
+    <button class="nav-btn" data-tab="tabMartingale" type="button">Догонка</button>
+    <button class="nav-btn" data-tab="tabHistory" type="button">Сделки</button>
+  </nav>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -788,324 +1158,771 @@
       tg.expand();
     }
 
-    const state = {
-      isAdmin: false,
-      email: '',
-      mode: 'DEMO',
-      balances: {
-        DEMO: 10000.0,
-        REAL: 1250.0
-      },
-      amount: 100,
-      timerLeft: 24,
-      tradesCount: 0,
-      winsCount: 0,
-      currentSignal: null,
-      candles: []
-    };
-
-    const signalsPool = [
-      { pair: 'EUR/USD', type: 'OTC', dir: 'CALL', exp: '3 мин', score: 89, payout: 0.92 },
-      { pair: 'GBP/JPY', type: 'OTC', dir: 'PUT', exp: '5 мин', score: 86, payout: 0.90 },
-      { pair: 'USD/CAD', type: 'FOREX', dir: 'CALL', exp: '3 мин', score: 84, payout: 0.88 },
-      { pair: 'AUD/USD', type: 'OTC', dir: 'PUT', exp: '2 мин', score: 91, payout: 0.93 },
-      { pair: 'EUR/GBP', type: 'OTC', dir: 'CALL', exp: '5 мин', score: 87, payout: 0.91 }
+    const ASSETS = [
+      { pair: 'EUR/USD', market: 'OTC', base: 1.08420, step: 0.00018 },
+      { pair: 'GBP/USD', market: 'OTC', base: 1.27150, step: 0.00022 },
+      { pair: 'USD/JPY', market: 'OTC', base: 154.320, step: 0.025 },
+      { pair: 'GBP/JPY', market: 'OTC', base: 196.140, step: 0.032 },
+      { pair: 'EUR/JPY', market: 'OTC', base: 167.280, step: 0.028 },
+      { pair: 'AUD/USD', market: 'OTC', base: 0.65410, step: 0.00016 },
+      { pair: 'USD/CAD', market: 'FOREX', base: 1.39840, step: 0.00019 },
+      { pair: 'EUR/GBP', market: 'FOREX', base: 0.85290, step: 0.00014 },
+      { pair: 'NZD/USD', market: 'OTC', base: 0.59120, step: 0.00015 },
+      { pair: 'USD/CHF', market: 'FOREX', base: 0.88140, step: 0.00017 }
     ];
 
-    const loginScreen = document.getElementById('loginScreen');
-    const terminalScreen = document.getElementById('terminalScreen');
-    const emailInput = document.getElementById('emailInput');
-    const passwordInput = document.getElementById('passwordInput');
-    const loginBtn = document.getElementById('loginBtn');
-    const logoutBtn = document.getElementById('logoutBtn');
-    const userLabel = document.getElementById('userLabel');
-    const roleBadge = document.getElementById('roleBadge');
-    const balanceDisplay = document.getElementById('balanceDisplay');
-    const demoModeBtn = document.getElementById('demoModeBtn');
-    const realModeBtn = document.getElementById('realModeBtn');
-    const nextSignalBtn = document.getElementById('nextSignalBtn');
-    const pairName = document.getElementById('pairName');
-    const pairType = document.getElementById('pairType');
-    const winrateTag = document.getElementById('winrateTag');
-    const dirValue = document.getElementById('dirValue');
-    const expValue = document.getElementById('expValue');
-    const timerValue = document.getElementById('timerValue');
-    const amountInput = document.getElementById('amountInput');
-    const executeTradeBtn = document.getElementById('executeTradeBtn');
-    const historyList = document.getElementById('historyList');
-    const statsSummary = document.getElementById('statsSummary');
-    const scannerText = document.getElementById('scannerText');
-    const toastEl = document.getElementById('toast');
-    const canvas = document.getElementById('chart');
-    const ctx = canvas.getContext('2d');
+    const state = {
+      loggedIn: false,
+      isAdmin: false,
+      userName: 'TRADER',
+      mode: 'DEMO',
+      balances: { DEMO: 10000.0, REAL: 1500.0 },
+      marketFilter: 'ALL',
+      scanProfile: 'SNIPER',
+      scanning: false,
+      scanTimer: null,
+      foundCandidate: null,
 
-    function haptic(type = 'impact', style = 'medium') {
+      asset: ASSETS[0],
+      setupScore: 89,
+      setupDir: 'CALL',
+      expSec: 60,
+      amount: 100,
+
+      candles: [],
+      price: 1.08420,
+      activeTrade: null, // { dir, entryPrice, entryIndex, expIndex, amount, payout, step, remainingSec, totalSec }
+
+      mart: {
+        baseStake: 100,
+        mult: 2.1,
+        maxSteps: 4,
+        payout: 92,
+        currentStep: 1,
+        autoStep: true
+      },
+
+      stats: {
+        total: 0,
+        wins: 0,
+        pnl: 0
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function haptic(kind = 'impact', style = 'light') {
       if (!tg || !tg.HapticFeedback) return;
-      if (type === 'impact') tg.HapticFeedback.impactOccurred(style);
-      if (type === 'notify') tg.HapticFeedback.notificationOccurred(style);
+      if (kind === 'impact') tg.HapticFeedback.impactOccurred(style);
+      if (kind === 'notify') tg.HapticFeedback.notificationOccurred(style);
     }
 
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    function formatMoney(val) {
-      return '$' + Number(val).toLocaleString('en-US', {
+    function money(v) {
+      return '$' + Number(v).toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
     }
 
-    function switchScreen(hideEl, showEl) {
-      hideEl.classList.remove('visible');
-      setTimeout(() => {
-        hideEl.classList.remove('active');
-        showEl.classList.add('active');
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => showEl.classList.add('visible'));
-        });
-      }, 220);
+    function fmtClock(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     }
 
-    function generateCandles(dir) {
-      let price = 1.0842;
+    function verdictFromScore(score) {
+      if (score >= 82) return { label: `Подходит · ${score}%`, cls: 'v-good', state: 'good' };
+      if (score >= 70) return { label: `Средне · ${score}%`, cls: 'v-mid', state: 'mid' };
+      return { label: `Не подходит · ${score}%`, cls: 'v-bad', state: 'bad' };
+    }
+
+    function evaluateAsset(asset, profile) {
+      const trendBonus = profile === 'TREND' ? 6 : 0;
+      const baseRand = Math.floor(Math.random() * 34) + 62;
+      const score = Math.min(96, Math.max(54, baseRand + trendBonus));
+      const dir = Math.random() > 0.48 ? 'CALL' : 'PUT';
+      const checks = [
+        `Тренд: ${score > 75 ? 'чёткий' : 'размытый'}`,
+        `Волатильность: ${score > 68 ? 'рабочая' : 'шумная'}`,
+        `Импульс: ${dir === 'CALL' ? 'вверх' : 'вниз'}`
+      ];
+      return { asset, score, dir, checks };
+    }
+
+    function seedSeries(asset, dir) {
       const list = [];
-      for (let i = 0; i < 24; i++) {
-        const drift = i > 17 ? (dir === 'CALL' ? 0.00035 : -0.00035) : (Math.random() - 0.5) * 0.00045;
-        const open = price;
-        const close = +(open + drift + (Math.random() - 0.5) * 0.0003).toFixed(5);
-        const high = +Math.max(open, close + Math.random() * 0.00025).toFixed(5);
-        const low = +Math.min(open, close - Math.random() * 0.00025).toFixed(5);
+      let p = asset.base;
+      for (let i = 0; i < 36; i++) {
+        const bias = i > 24 ? (dir === 'CALL' ? asset.step * 0.45 : -asset.step * 0.45) : (Math.random() - 0.5) * asset.step * 0.8;
+        const open = p;
+        const close = +(open + bias + (Math.random() - 0.5) * asset.step * 0.5).toFixed(5);
+        const high = +Math.max(open, close + Math.random() * asset.step * 0.45).toFixed(5);
+        const low = +Math.min(open, close - Math.random() * asset.step * 0.45).toFixed(5);
         list.push({ open, close, high, low });
-        price = close;
+        p = close;
       }
-      return list;
+      state.candles = list;
+      state.price = p;
     }
 
-    function drawChart() {
+    function applySetupToTerminal(candidate) {
+      state.asset = candidate.asset;
+      state.setupScore = candidate.score;
+      state.setupDir = candidate.dir;
+      seedSeries(candidate.asset, candidate.dir);
+      syncTerminalUI();
+    }
+
+    function syncHeader() {
+      $('topUser').textContent = state.userName;
+      $('topRole').textContent = state.isAdmin ? 'ADMIN · 10K' : state.mode;
+      $('topRole').className = 'tag ' + (state.isAdmin ? 'tag-admin' : 'tag-user');
+      $('topBalance').textContent = money(state.balances[state.mode]);
+      $('btnModeDemo').classList.toggle('active', state.mode === 'DEMO');
+      $('btnModeReal').classList.toggle('active', state.mode === 'REAL');
+    }
+
+    function getActiveStake() {
+      if (state.mart.autoStep && state.mart.currentStep > 1) {
+        return +Math.max(1, state.mart.baseStake * Math.pow(state.mart.mult, state.mart.currentStep - 1)).toFixed(2);
+      }
+      return state.amount;
+    }
+
+    function syncTerminalUI() {
+      $('curPair').textContent = state.asset.pair;
+      $('curMarket').textContent = state.asset.market;
+
+      const v = verdictFromScore(state.setupScore);
+      $('curVerdict').textContent = v.label;
+      $('curVerdict').className = 'verdict-pill ' + v.cls;
+
+      const profName = state.scanProfile === 'SNIPER' ? 'Снайпер (85%+)' : state.scanProfile === 'FLOW' ? 'Поток (74%+)' : 'Тренд/Импульс';
+      const mktName = state.marketFilter === 'ALL' ? 'Все рынки' : state.marketFilter;
+      $('scannerHint').textContent = `Поочерёдный проход · ${mktName} · ${profName}`;
+
+      const activeStake = getActiveStake();
+      if (!state.activeTrade) {
+        state.amount = activeStake;
+        $('tradeAmount').value = Math.round(activeStake);
+      }
+
+      document.querySelectorAll('.p-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.val) === Math.round(activeStake));
+      });
+
+      const disabled = Boolean(state.activeTrade);
+      $('btnCall').disabled = disabled;
+      $('btnPut').disabled = disabled;
+
+      if (state.activeTrade) {
+        $('hudTimer').textContent = fmtClock(state.activeTrade.remainingSec);
+        $('hudPayout').textContent = `${state.activeTrade.payout}% · Шаг ${state.activeTrade.step}`;
+      } else {
+        $('hudStatus').textContent = v.state === 'bad' ? 'Сетап слабый' : 'Готов к входу';
+        $('hudStatus').className = 'hud-v ' + (v.state === 'bad' ? 'c-red' : v.state === 'mid' ? 'c-amber' : 'c-green');
+        $('hudTimer').textContent = fmtClock(state.expSec);
+        $('hudPayout').textContent = `${state.mart.payout}% · Шаг ${state.mart.currentStep}`;
+      }
+    }
+
+    function drawLiveChart() {
+      const canvas = $('liveChart');
+      const ctx = canvas.getContext('2d');
       const w = canvas.width;
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      if (!state.candles.length) return;
-      const highs = state.candles.map(c => c.high);
-      const lows = state.candles.map(c => c.low);
-      const maxP = Math.max(...highs);
-      const minP = Math.min(...lows);
-      const span = Math.max(maxP - minP, 0.0001);
+      const list = state.candles;
+      if (!list.length) return;
 
-      const padY = 14;
-      const stepX = (w - 28) / state.candles.length;
+      const vals = list.flatMap(c => [c.high, c.low]);
+      if (state.activeTrade) vals.push(state.activeTrade.entryPrice);
+
+      const maxP = Math.max(...vals);
+      const minP = Math.min(...vals);
+      const span = Math.max(maxP - minP, state.asset.step * 0.6);
+
+      const padTop = 18;
+      const padBot = 22;
+      const plotH = h - padTop - padBot;
+      const toY = price => padTop + (1 - (price - minP) / span) * plotH;
 
       // Сетка
       ctx.strokeStyle = 'rgba(255,255,255,0.05)';
       ctx.lineWidth = 1;
-      for (let i = 1; i <= 3; i++) {
-        const y = (h / 4) * i;
+      for (let i = 0; i <= 3; i++) {
+        const y = padTop + (plotH / 3) * i;
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(w, y);
         ctx.stroke();
       }
 
-      state.candles.forEach((c, idx) => {
-        const x = 14 + idx * stepX + stepX * 0.5;
-        const yHigh = padY + (1 - (c.high - minP) / span) * (h - padY * 2);
-        const yLow = padY + (1 - (c.low - minP) / span) * (h - padY * 2);
-        const yOpen = padY + (1 - (c.open - minP) / span) * (h - padY * 2);
-        const yClose = padY + (1 - (c.close - minP) / span) * (h - padY * 2);
+      const leftPad = 12;
+      const rightPad = 56;
+      const stepX = (w - leftPad - rightPad) / Math.max(list.length - 1, 1);
 
-        const isBull = c.close >= c.open;
-        const color = isBull ? '#19e69b' : '#ff4d6d';
-
-        ctx.strokeStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(x, yHigh);
-        ctx.lineTo(x, yLow);
-        ctx.stroke();
-
-        ctx.fillStyle = color;
-        const bodyTop = Math.min(yOpen, yClose);
-        const bodyH = Math.max(Math.abs(yClose - yOpen), 3);
-        ctx.fillRect(x - stepX * 0.28, bodyTop, stepX * 0.56, bodyH);
-      });
-    }
-
-    function pickNextSignal() {
-      const idx = Math.floor(Math.random() * signalsPool.length);
-      state.currentSignal = signalsPool[idx];
-      state.timerLeft = 25;
-      state.candles = generateCandles(state.currentSignal.dir);
-
-      const s = state.currentSignal;
-      pairName.textContent = s.pair;
-      pairType.textContent = s.type;
-      winrateTag.textContent = `Индекс сетапа: ${s.score}%`;
-      expValue.textContent = s.exp;
-      timerValue.textContent = `${state.timerLeft} сек`;
-
-      const isCall = s.dir === 'CALL';
-      dirValue.textContent = isCall ? 'CALL ↑' : 'PUT ↓';
-      dirValue.className = 'metric-value ' + (isCall ? 'dir-call' : 'dir-put');
-
-      executeTradeBtn.className = 'trade-btn ' + (isCall ? 'call' : 'put');
-      updateTradeButtonLabel();
-      drawChart();
-    }
-
-    function updateTradeButtonLabel() {
-      if (!state.currentSignal) return;
-      const arrow = state.currentSignal.dir === 'CALL' ? '↑' : '↓';
-      executeTradeBtn.textContent = `Войти ${state.currentSignal.dir} ${arrow} · ${formatMoney(state.amount)}`;
-    }
-
-    function refreshBalanceUI() {
-      balanceDisplay.textContent = formatMoney(state.balances[state.mode]);
-      demoModeBtn.classList.toggle('active', state.mode === 'DEMO');
-      realModeBtn.classList.toggle('active', state.mode === 'REAL');
-    }
-
-    function updateStatsUI() {
-      const wr = state.tradesCount ? Math.round((state.winsCount / state.tradesCount) * 100) : 0;
-      statsSummary.textContent = `${state.tradesCount} сделок · WR ${wr}%`;
-    }
-
-    loginBtn.addEventListener('click', () => {
-      const rawEmail = emailInput.value.trim() || 'trader@pocket.io';
-      const rawPass = passwordInput.value.trim();
-
-      state.email = rawEmail;
-      state.isAdmin = rawPass === '7777';
-
-      if (state.isAdmin) {
-        state.mode = 'DEMO';
-        state.balances.DEMO = 10000.0;
-        userLabel.textContent = 'ADMIN';
-        roleBadge.textContent = 'ADMIN · 10K';
-        showToast('Вход выполнен: админ-аккаунт $10,000.00');
-      } else {
-        userLabel.textContent = rawEmail.split('@')[0];
-        roleBadge.textContent = state.mode;
-        showToast('Аккаунт подключён к терминалу');
+      // Зона активной сделки
+      if (state.activeTrade) {
+        const startX = leftPad + state.activeTrade.entryIndex * stepX;
+        const endX = w - rightPad;
+        const zoneColor = state.activeTrade.dir === 'CALL' ? 'rgba(22, 230, 155, 0.08)' : 'rgba(255, 72, 107, 0.08)';
+        ctx.fillStyle = zoneColor;
+        ctx.fillRect(startX, padTop - 6, Math.max(0, endX - startX), plotH + 12);
       }
 
-      haptic('notify', 'success');
-      refreshBalanceUI();
-      pickNextSignal();
-      switchScreen(loginScreen, terminalScreen);
-    });
+      // Свечи
+      const candleW = Math.max(4, Math.min(9, stepX * 0.56));
+      list.forEach((c, idx) => {
+        const cx = leftPad + idx * stepX;
+        const yH = toY(c.high);
+        const yL = toY(c.low);
+        const yO = toY(c.open);
+        const yC = toY(c.close);
+        const bull = c.close >= c.open;
+        const col = bull ? '#16e69b' : '#ff486b';
 
-    logoutBtn.addEventListener('click', () => {
-      haptic('impact', 'light');
-      switchScreen(terminalScreen, loginScreen);
-    });
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, yH);
+        ctx.lineTo(cx, yL);
+        ctx.stroke();
 
-    demoModeBtn.addEventListener('click', () => {
-      state.mode = 'DEMO';
-      haptic('impact', 'light');
-      refreshBalanceUI();
-      showToast('Переключено на DEMO-счёт');
-    });
-
-    realModeBtn.addEventListener('click', () => {
-      state.mode = 'REAL';
-      haptic('impact', 'light');
-      refreshBalanceUI();
-      showToast('Переключено на REAL-счёт');
-    });
-
-    nextSignalBtn.addEventListener('click', () => {
-      haptic('impact', 'medium');
-      scannerText.textContent = 'Пересчёт фильтров и волатильности...';
-      setTimeout(() => {
-        pickNextSignal();
-        scannerText.textContent = 'Найден сильный сетап по фильтрам';
-      }, 220);
-    });
-
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.amount = Math.max(1, Number(btn.dataset.amt) || 100);
-        amountInput.value = state.amount;
-        haptic('impact', 'light');
-        updateTradeButtonLabel();
+        ctx.fillStyle = col;
+        ctx.fillRect(cx - candleW / 2, Math.min(yO, yC), candleW, Math.max(2.5, Math.abs(yC - yO)));
       });
-    });
 
-    amountInput.addEventListener('input', () => {
-      state.amount = Math.max(1, Number(amountInput.value) || 1);
-      document.querySelectorAll('.preset-btn').forEach(b => {
-        b.classList.toggle('active', Number(b.dataset.amt) === state.amount);
-      });
-      updateTradeButtonLabel();
-    });
+      // Линия и точка входа
+      if (state.activeTrade) {
+        const tr = state.activeTrade;
+        const entryY = toY(tr.entryPrice);
+        const entryX = leftPad + tr.entryIndex * stepX;
+        const isWinning = tr.dir === 'CALL' ? state.price >= tr.entryPrice : state.price <= tr.entryPrice;
 
-    executeTradeBtn.addEventListener('click', () => {
-      const s = state.currentSignal;
-      if (!s) return;
-      const amt = state.amount;
-      const currentBal = state.balances[state.mode];
+        // Горизонтальный уровень входа
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = tr.dir === 'CALL' ? '#16e69b' : '#ff486b';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(entryX, entryY);
+        ctx.lineTo(w - rightPad + 8, entryY);
+        ctx.stroke();
+        ctx.restore();
 
-      if (amt > currentBal) {
+        // Маркер точки входа
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = tr.dir === 'CALL' ? '#16e69b' : '#ff486b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(entryX, entryY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Вертикальная линия экспирации
+        const expX = w - rightPad;
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(0, 212, 255, 0.7)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(expX, padTop - 8);
+        ctx.lineTo(expX, h - padBot + 6);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#00d4ff';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(`EXP ${fmtClock(tr.remainingSec)}`, Math.max(leftPad, expX - 46), padTop + 4);
+
+        $('hudStatus').textContent = isWinning ? 'ITM · В ПЛЮСЕ' : 'OTM · В МИНУСЕ';
+        $('hudStatus').className = 'hud-v ' + (isWinning ? 'c-green' : 'c-red');
+      }
+
+      // Текущая цена
+      const curY = toY(state.price);
+      ctx.fillStyle = '#00d4ff';
+      ctx.font = 'bold 10.5px sans-serif';
+      ctx.fillText(state.price.toFixed(state.asset.step >= 0.01 ? 2 : 4), w - rightPad + 6, Math.min(h - 6, Math.max(12, curY + 3)));
+
+      // Таймлайн внизу
+      ctx.fillStyle = 'rgba(139, 147, 178, 0.75)';
+      ctx.font = '10px sans-serif';
+      ctx.fillText(`-${state.expSec}s`, leftPad, h - 6);
+      ctx.fillText('NOW / EXP', w - rightPad - 34, h - 6);
+    }
+
+    function openTrade(dir) {
+      if (state.activeTrade) return;
+      const amt = Math.max(1, Number($('tradeAmount').value) || state.amount);
+      const bal = state.balances[state.mode];
+      if (amt > bal) {
         haptic('notify', 'error');
-        showToast('Недостаточно средств на выбранном счёте');
+        toast('Недостаточно средств на счёте');
         return;
       }
 
-      haptic('impact', 'heavy');
-      state.balances[state.mode] = +(currentBal - amt).toFixed(2);
-      refreshBalanceUI();
+      state.amount = amt;
+      state.balances[state.mode] = +(bal - amt).toFixed(2);
+      syncHeader();
 
-      if (state.tradesCount === 0) historyList.innerHTML = '';
-      state.tradesCount += 1;
+      const lastIdx = state.candles.length - 1;
+      state.activeTrade = {
+        dir,
+        entryPrice: state.price,
+        entryIndex: Math.max(4, lastIdx - 6),
+        amount: amt,
+        payout: state.mart.payout,
+        step: state.mart.currentStep,
+        remainingSec: state.expSec,
+        totalSec: state.expSec
+      };
 
+      haptic('impact', 'medium');
+      syncTerminalUI();
+      drawLiveChart();
+      toast(`Открыто ${dir} ${state.asset.pair} на ${money(amt)}`);
+    }
+
+    function finishActiveTrade() {
+      const tr = state.activeTrade;
+      if (!tr) return;
+
+      const isWin = tr.dir === 'CALL' ? state.price >= tr.entryPrice : state.price <= tr.entryPrice;
+      const grossReturn = +(tr.amount * (1 + tr.payout / 100)).toFixed(2);
+      const netDelta = isWin ? +(grossReturn - tr.amount).toFixed(2) : -tr.amount;
+
+      if (isWin) {
+        state.balances[state.mode] = +(state.balances[state.mode] + grossReturn).toFixed(2);
+        state.stats.wins += 1;
+        state.stats.pnl = +(state.stats.pnl + netDelta).toFixed(2);
+        state.mart.currentStep = 1;
+        haptic('notify', 'success');
+        toast(`Закрыто в ПЛЮС +${money(netDelta)}`);
+      } else {
+        state.stats.pnl = +(state.stats.pnl + netDelta).toFixed(2);
+        if (state.mart.currentStep < state.mart.maxSteps) {
+          state.mart.currentStep += 1;
+        } else {
+          state.mart.currentStep = 1;
+        }
+        haptic('notify', 'warning');
+        toast(`Закрыто в МИНУС ${money(Math.abs(netDelta))} · Шаг ${state.mart.currentStep}`);
+      }
+
+      state.stats.total += 1;
+      appendHistoryRow({
+        pair: state.asset.pair,
+        dir: tr.dir,
+        amount: tr.amount,
+        step: tr.step,
+        isWin,
+        netDelta
+      });
+
+      state.activeTrade = null;
+      syncHeader();
+      syncTerminalUI();
+      renderMartingale();
+      renderStats();
+      drawLiveChart();
+    }
+
+    function appendHistoryRow(item) {
+      if (state.stats.total === 1) $('historyContainer').innerHTML = '';
       const row = document.createElement('div');
-      row.className = 'history-item';
+      row.className = 'hist-row';
       row.innerHTML = `
         <div>
-          <strong>${s.pair}</strong>
-          <span style="color:var(--muted); margin-left:6px;">${s.dir} · ${formatMoney(amt)}</span>
+          <strong>${item.pair}</strong>
+          <span style="color:var(--muted); margin-left:6px;">${item.dir} · Шаг ${item.step} · ${money(item.amount)}</span>
         </div>
-        <span class="pending">В сделке...</span>
+        <span class="${item.isWin ? 'c-green' : 'c-red'}" style="font-weight:850;">
+          ${item.isWin ? '+' + money(item.netDelta) : '-' + money(Math.abs(item.netDelta))}
+        </span>
       `;
-      historyList.prepend(row);
-      updateStatsUI();
-      showToast(`Сделка ${s.pair} ${s.dir} открыта (${state.mode})`);
+      $('historyContainer').prepend(row);
+    }
 
-      // Имитация закрытия сделки через 2.2 сек для визуального теста
-      setTimeout(() => {
-        const isWin = Math.random() < (s.score / 100) * 0.72;
-        const statusEl = row.querySelector('span:last-child');
-        if (isWin) {
-          const profit = +(amt * (1 + s.payout)).toFixed(2);
-          state.balances[state.mode] = +(state.balances[state.mode] + profit).toFixed(2);
-          state.winsCount += 1;
-          statusEl.className = 'win';
-          statusEl.textContent = `+${formatMoney(profit - amt)}`;
+    function renderStats() {
+      $('stTotal').textContent = String(state.stats.total);
+      const wr = state.stats.total ? Math.round((state.stats.wins / state.stats.total) * 100) : 0;
+      $('stWinrate').textContent = `${wr}%`;
+      $('stPnl').textContent = (state.stats.pnl >= 0 ? '+' : '-') + money(Math.abs(state.stats.pnl));
+      $('stPnl').className = 'hud-v ' + (state.stats.pnl >= 0 ? 'c-green' : 'c-red');
+    }
+
+    function renderMartingale() {
+      const ladder = $('martLadder');
+      ladder.innerHTML = '';
+      let sumRisk = 0;
+
+      for (let i = 1; i <= state.mart.maxSteps; i++) {
+        const stake = +(state.mart.baseStake * Math.pow(state.mart.mult, i - 1)).toFixed(2);
+        const profit = +(stake * (state.mart.payout / 100)).toFixed(2);
+        sumRisk += stake;
+
+        const div = document.createElement('div');
+        div.className = 'mart-row' + (i === state.mart.currentStep ? ' current' : '');
+        div.innerHTML = `
+          <strong>Шаг ${i}</strong>
+          <span>Ставка: <strong>${money(stake)}</strong></span>
+          <span class="c-green">Профит: +${money(profit)}</span>
+          <span class="tag ${i === state.mart.currentStep ? 'tag-admin' : 'tag-user'}">${i === state.mart.currentStep ? 'АКТИВЕН' : 'ЖДЁТ'}</span>
+        `;
+        ladder.appendChild(div);
+      }
+
+      $('martTotalRisk').textContent = `Суммарный риск: ${money(sumRisk)}`;
+    }
+
+    /* Сканер всего рынка по очереди */
+    function filteredAssets() {
+      if (state.marketFilter === 'ALL') return ASSETS;
+      return ASSETS.filter(a => a.market === state.marketFilter);
+    }
+
+    function buildChips() {
+      const list = filteredAssets();
+      const box = $('pairChips');
+      box.innerHTML = '';
+      list.forEach((a, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'p-chip';
+        chip.dataset.idx = idx;
+        chip.textContent = `${a.pair} (${a.market})`;
+        box.appendChild(chip);
+      });
+    }
+
+    function thresholdByProfile() {
+      if (state.scanProfile === 'SNIPER') return 84;
+      if (state.scanProfile === 'FLOW') return 74;
+      return 78;
+    }
+
+    function startMarketScan() {
+      if (state.scanning) return;
+      const list = filteredAssets();
+      if (!list.length) return;
+
+      buildChips();
+      state.scanning = true;
+      state.foundCandidate = null;
+      $('runScanBtn').textContent = 'Сканирую...';
+      $('scanSubStatus').textContent = `Перебор активов (${list.length} пар) по очереди...`;
+
+      let idx = 0;
+      let bestEver = null;
+      const target = thresholdByProfile();
+      const chips = Array.from(document.querySelectorAll('.p-chip'));
+
+      clearInterval(state.scanTimer);
+      state.scanTimer = setInterval(() => {
+        chips.forEach(c => c.classList.remove('scanning'));
+
+        if (idx >= list.length) {
+          clearInterval(state.scanTimer);
+          state.scanning = false;
+          $('runScanBtn').textContent = 'Искать снова';
+          $('radarProgress').style.width = '100%';
+
+          const picked = bestEver || evaluateAsset(list[0], state.scanProfile);
+          state.foundCandidate = picked;
+          $('radarPair').textContent = `${picked.asset.pair} · ${picked.dir}`;
+          $('radarScore').textContent = `${picked.score}%`;
+          $('radarCheckStep').textContent = `Выбран лучший найденный сетап · ${picked.checks.join(' | ')}`;
+          $('scanSubStatus').textContent = picked.score >= target ? 'Супер-сетап найден — можно забирать' : 'Показан лучший из доступных сетапов';
           haptic('notify', 'success');
-        } else {
-          statusEl.className = 'loss';
-          statusEl.textContent = `-${formatMoney(amt)}`;
-          haptic('notify', 'warning');
+          return;
         }
-        refreshBalanceUI();
-        updateStatsUI();
-      }, 2200);
+
+        const asset = list[idx];
+        const res = evaluateAsset(asset, state.scanProfile);
+        if (!bestEver || res.score > bestEver.score) bestEver = res;
+
+        const chip = chips[idx];
+        if (chip) {
+          chip.classList.add('scanning');
+          chip.textContent = `${asset.pair} · ${res.score}%`;
+        }
+
+        $('radarPair').textContent = `${asset.pair} (${asset.market})`;
+        $('radarScore').textContent = `${res.score}%`;
+        $('radarCheckStep').textContent = `${res.checks[0]} · ${res.checks[1]} · ${res.checks[2]}`;
+        $('radarProgress').style.width = `${Math.round(((idx + 1) / list.length) * 100)}%`;
+
+        const hit = res.score >= target;
+        if (chip) {
+          chip.classList.remove('scanning');
+          chip.classList.add(hit ? 'hit' : 'skip');
+        }
+
+        idx += 1;
+
+        if (hit) {
+          clearInterval(state.scanTimer);
+          state.scanning = false;
+          state.foundCandidate = res;
+          $('runScanBtn').textContent = 'Искать дальше';
+          $('radarProgress').style.width = '100%';
+          $('radarPair').textContent = `${res.asset.pair} · ${res.dir}`;
+          $('radarCheckStep').textContent = `Сетап подходит (${res.score}%) · ${res.checks.join(' · ')}`;
+          $('scanSubStatus').textContent = 'Сильный сигнал зафиксирован';
+          haptic('notify', 'success');
+        }
+      }, 210);
+    }
+
+    /* Навигация по вкладкам */
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      ['tabTerminal', 'tabMartingale', 'tabHistory'].forEach(id => {
+        const el = $(id);
+        if (id === tabId) {
+          el.classList.add('active');
+          requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('shown')));
+        } else {
+          el.classList.remove('shown');
+          setTimeout(() => {
+            if (!el.classList.contains('shown')) el.classList.remove('active');
+          }, 180);
+        }
+      });
+      haptic('impact', 'light');
+    }
+
+    /* События */
+    $('loginSubmit').addEventListener('click', () => {
+      const rawLogin = ($('loginEmail').value || '').trim() || 'trader';
+      const pass = ($('loginPass').value || '').trim();
+
+      state.loggedIn = true;
+      state.isAdmin = pass === '7777';
+      state.userName = state.isAdmin ? 'ADMIN' : rawLogin.split('@')[0].toUpperCase();
+      if (state.isAdmin) {
+        state.mode = 'DEMO';
+        state.balances.DEMO = 10000.0;
+      }
+
+      $('loginView').classList.remove('shown');
+      setTimeout(() => {
+        $('loginView').classList.remove('active');
+        $('topBar').style.display = 'flex';
+        $('bottomNav').classList.add('visible');
+        syncHeader();
+        applySetupToTerminal(evaluateAsset(ASSETS[0], state.scanProfile));
+        renderMartingale();
+        renderStats();
+        switchTab('tabTerminal');
+        drawLiveChart();
+        toast(state.isAdmin ? 'Админ-вход выполнен · $10,000.00' : 'Терминал запущен');
+      }, 200);
     });
 
+    $('btnLogout').addEventListener('click', () => {
+      state.loggedIn = false;
+      state.activeTrade = null;
+      $('topBar').style.display = 'none';
+      $('bottomNav').classList.remove('visible');
+      ['tabTerminal', 'tabMartingale', 'tabHistory'].forEach(id => $(id).classList.remove('active', 'shown'));
+      $('loginView').classList.add('active');
+      requestAnimationFrame(() => requestAnimationFrame(() => $('loginView').classList.add('shown')));
+    });
+
+    $('btnModeDemo').addEventListener('click', () => {
+      state.mode = 'DEMO';
+      syncHeader();
+      toast('Счёт: DEMO');
+    });
+
+    $('btnModeReal').addEventListener('click', () => {
+      state.mode = 'REAL';
+      syncHeader();
+      toast('Счёт: REAL');
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.exp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.exp-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.expSec = Number(btn.dataset.sec) || 60;
+        haptic('impact', 'light');
+        syncTerminalUI();
+        drawLiveChart();
+      });
+    });
+
+    document.querySelectorAll('.p-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.p-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.amount = Math.max(1, Number(btn.dataset.val) || 100);
+        state.mart.baseStake = state.amount;
+        $('baseStakeInput').value = state.amount;
+        $('tradeAmount').value = state.amount;
+        renderMartingale();
+        haptic('impact', 'light');
+      });
+    });
+
+    $('tradeAmount').addEventListener('input', () => {
+      state.amount = Math.max(1, Number($('tradeAmount').value) || 1);
+    });
+
+    $('btnCall').addEventListener('click', () => openTrade('CALL'));
+    $('btnPut').addEventListener('click', () => openTrade('PUT'));
+
+    /* Модалка сканера */
+    $('openScannerBtn').addEventListener('click', () => {
+      $('scannerModal').classList.add('open');
+      buildChips();
+      $('radarProgress').style.width = '0%';
+      startMarketScan();
+    });
+
+    $('closeScannerBtn').addEventListener('click', () => {
+      clearInterval(state.scanTimer);
+      state.scanning = false;
+      $('runScanBtn').textContent = 'Запустить сканер';
+      $('scannerModal').classList.remove('open');
+    });
+
+    $('runScanBtn').addEventListener('click', () => {
+      if (state.scanning) return;
+      $('radarProgress').style.width = '0%';
+      startMarketScan();
+    });
+
+    $('useFoundBtn').addEventListener('click', () => {
+      clearInterval(state.scanTimer);
+      state.scanning = false;
+      $('runScanBtn').textContent = 'Запустить сканер';
+      const candidate = state.foundCandidate || evaluateAsset(filteredAssets()[0], state.scanProfile);
+      applySetupToTerminal(candidate);
+      $('scannerModal').classList.remove('open');
+      drawLiveChart();
+      toast(`Переключено на ${candidate.asset.pair} (${candidate.dir})`);
+    });
+
+    document.querySelectorAll('[data-mkt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-mkt]').forEach(b => b.classList.remove('active-pill'));
+        btn.classList.add('active-pill');
+        state.marketFilter = btn.dataset.mkt;
+        buildChips();
+        syncTerminalUI();
+      });
+    });
+
+    document.querySelectorAll('[data-prof]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-prof]').forEach(b => b.classList.remove('active-pill'));
+        btn.classList.add('active-pill');
+        state.scanProfile = btn.dataset.prof;
+        syncTerminalUI();
+      });
+    });
+
+    /* Догонка */
+    $('toggleAutoMart').addEventListener('click', () => {
+      state.mart.autoStep = !state.mart.autoStep;
+      $('toggleAutoMart').textContent = `Авто-шаг: ${state.mart.autoStep ? 'ВКЛ' : 'ВЫКЛ'}`;
+      $('toggleAutoMart').classList.toggle('active-pill', state.mart.autoStep);
+      syncTerminalUI();
+    });
+
+    ['baseStakeInput', 'martMultInput', 'martStepsInput', 'payoutInput'].forEach(id => {
+      $(id).addEventListener('input', () => {
+        state.mart.baseStake = Math.max(1, Number($('baseStakeInput').value) || 10);
+        state.mart.mult = Math.min(4, Math.max(1.1, Number($('martMultInput').value) || 2));
+        state.mart.maxSteps = Math.min(6, Math.max(1, parseInt($('martStepsInput').value, 10) || 3));
+        state.mart.payout = Math.min(99, Math.max(50, Number($('payoutInput').value) || 90));
+        if (state.mart.currentStep > state.mart.maxSteps) state.mart.currentStep = 1;
+        renderMartingale();
+        syncTerminalUI();
+      });
+    });
+
+    $('resetMartBtn').addEventListener('click', () => {
+      state.mart.currentStep = 1;
+      renderMartingale();
+      syncTerminalUI();
+      toast('Догонка сброшена на Шаг 1');
+    });
+
+    $('applyMartBtn').addEventListener('click', () => {
+      const stake = getActiveStake();
+      state.amount = stake;
+      $('tradeAmount').value = Math.round(stake);
+      syncTerminalUI();
+      switchTab('tabTerminal');
+      toast(`Применён Шаг ${state.mart.currentStep}: ${money(stake)}`);
+    });
+
+    $('clearHistoryBtn').addEventListener('click', () => {
+      state.stats = { total: 0, wins: 0, pnl: 0 };
+      $('historyContainer').innerHTML = '<div class="note" style="text-align:center;">История очищена.</div>';
+      renderStats();
+    });
+
+    /* Живой тик свечей и таймера сделки */
     setInterval(() => {
-      if (!terminalScreen.classList.contains('active') || !state.currentSignal) return;
-      state.timerLeft -= 1;
-      if (state.timerLeft <= 0) {
-        pickNextSignal();
-      } else {
-        timerValue.textContent = `${state.timerLeft} сек`;
+      if (!state.loggedIn || !state.candles.length) return;
+
+      const last = state.candles[state.candles.length - 1];
+      let dirBias = 0;
+      if (state.activeTrade) {
+        // Лёгкая динамика вокруг входа с учётом сетапа
+        dirBias = (state.activeTrade.dir === 'CALL' ? 0.14 : -0.14) * state.asset.step;
+        state.activeTrade.remainingSec -= 1;
       }
+
+      const delta = (Math.random() - 0.49) * state.asset.step * 0.75 + dirBias;
+      const nextClose = +(Math.max(state.asset.step * 10, last.close + delta)).toFixed(5);
+      last.close = nextClose;
+      last.high = +Math.max(last.high, nextClose).toFixed(5);
+      last.low = +Math.min(last.low, nextClose).toFixed(5);
+      state.price = nextClose;
+
+      if (Math.random() < 0.22) {
+        state.candles.push({
+          open: nextClose,
+          close: nextClose,
+          high: nextClose,
+          low: nextClose
+        });
+        if (state.candles.length > 38) {
+          state.candles.shift();
+          if (state.activeTrade && state.activeTrade.entryIndex > 1) {
+            state.activeTrade.entryIndex -= 1;
+          }
+        }
+      }
+
+      if (state.activeTrade) {
+        $('hudTimer').textContent = fmtClock(state.activeTrade.remainingSec);
+        if (state.activeTrade.remainingSec <= 0) {
+          finishActiveTrade();
+        }
+      }
+
+      drawLiveChart();
     }, 1000);
   </script>
 </body>
