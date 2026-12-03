@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PULSE // POCKET TERMINAL</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #07080d;
+      --surface: rgba(17, 20, 32, 0.72);
+      --surface-strong: rgba(24, 28, 45, 0.9);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f5f7ff;
+      --muted: #8f96b2;
+      --green: #19e69b;
+      --green-glow: rgba(25, 230, 155, 0.35);
+      --red: #ff4d6d;
+      --red-glow: rgba(255, 77, 109, 0.35);
+      --accent: #7c5cff;
+      --cyan: #00d4ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Живые переливающиеся градиенты */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, #141933 0%, #07080d 70%);
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.48;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+    }
+
+    .blob-1 {
+      width: 340px;
+      height: 340px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      top: -90px;
+      left: -80px;
+      animation: float1 11s ease-in-out infinite alternate;
+    }
+
+    .blob-2 {
+      width: 320px;
+      height: 320px;
+      background: linear-gradient(135deg, var(--green), #0099ff);
+      bottom: 8%;
+      right: -90px;
+      animation: float2 13s ease-in-out infinite alternate;
+    }
+
+    .blob-3 {
+      width: 260px;
+      height: 260px;
+      background: linear-gradient(135deg, #ff3cac, var(--accent));
+      top: 42%;
+      left: 25%;
+      opacity: 0.25;
+      animation: float3 15s ease-in-out infinite alternate;
+    }
+
+    @keyframes float1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(65px, 55px) scale(1.18); }
+    }
+    @keyframes float2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-70px, -60px) scale(1.15); }
+    }
+    @keyframes float3 {
+      0% { transform: translate(0, 0) scale(0.95); }
+      100% { transform: translate(40px, -50px) scale(1.2); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 460px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 18px 16px 36px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .screen.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Экран входа */
+    .brand-header {
+      text-align: center;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(124, 92, 255, 0.16);
+      border: 1px solid rgba(124, 92, 255, 0.4);
+      color: #c7b8ff;
+      margin-bottom: 12px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+      animation: blink 1.6s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.75); }
+    }
+
+    h1 {
+      font-size: 27px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff, #b9c5ff, #6fffe9, #ffffff);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 6s linear infinite;
+    }
+
+    @keyframes shimmerText {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .login-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: rgba(8, 10, 18, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.16);
+    }
+
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #061018;
+      cursor: pointer;
+      background: linear-gradient(120deg, var(--green), var(--cyan), var(--accent), var(--green));
+      background-size: 250% 250%;
+      animation: gradientFlow 5s ease infinite;
+      box-shadow: 0 10px 28px rgba(0, 212, 255, 0.28);
+      transition: transform 0.14s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .hint-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .hint-box code {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* Верхняя панель терминала */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      gap: 10px;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .user-name {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .role-pill {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(25, 230, 155, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(25, 230, 155, 0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .balance-val {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .mode-switch {
+      display: flex;
+      background: rgba(7, 9, 16, 0.8);
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active.demo {
+      background: rgba(0, 212, 255, 0.2);
+      color: var(--cyan);
+    }
+
+    .mode-btn.active.real {
+      background: rgba(25, 230, 155, 0.22);
+      color: var(--green);
+    }
+
+    /* Сканер / статус */
+    .scanner-bar {
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+
+    .scanner-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #dce3ff;
+      font-weight: 600;
+    }
+
+    .radar {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 212, 255, 0.25);
+      border-top-color: var(--cyan);
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-mini {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.2s;
+    }
+
+    .btn-mini:active {
+      transform: scale(0.95);
+    }
+
+    /* Переливающаяся карточка сигнала */
+    .signal-border {
+      position: relative;
+      border-radius: 24px;
+      padding: 1.5px;
+      background: linear-gradient(120deg, rgba(25, 230, 155, 0.65), rgba(0, 212, 255, 0.65), rgba(124, 92, 255, 0.75), rgba(25, 230, 155, 0.65));
+      background-size: 300% 300%;
+      animation: borderShift 6s linear infinite;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    @keyframes borderShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .signal-card {
+      background: rgba(13, 16, 28, 0.94);
+      border-radius: 22.5px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .signal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pair-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pair-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .otc-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: rgba(124, 92, 255, 0.2);
+      color: #c8b9ff;
+    }
+
+    .winrate-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(25, 230, 155, 0.12);
+      border: 1px solid rgba(25, 230, 155, 0.28);
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
+    canvas#chart {
+      width: 100%;
+      height: 128px;
+      border-radius: 14px;
+      background: rgba(7, 9, 16, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: block;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 13px;
+      padding: 9px 10px;
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .dir-call { color: var(--green); }
+    .dir-put { color: var(--red); }
+
+    /* Выбор суммы сделки */
+    .amount-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .amount-presets {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .preset-btn {
+      flex: 1;
+      padding: 9px 0;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .preset-btn.active {
+      background: rgba(0, 212, 255, 0.2);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .amount-input-wrap {
+      display: flex;
+      align-items: center;
+      background: rgba(8, 10, 18, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0 10px;
+      width: 98px;
+    }
+
+    .amount-input-wrap span {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .amount-input-wrap input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 9px 4px;
+      outline: none;
+      text-align: right;
+    }
+
+    /* Кнопка входа в сделку */
+    .trade-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+    }
+
+    .trade-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .trade-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .trade-btn.call {
+      background: linear-gradient(135deg, #19e69b, #00c48c);
+      color: #04140e;
+      box-shadow: 0 12px 28px var(--green-glow);
+    }
+
+    .trade-btn.put {
+      background: linear-gradient(135deg, #ff4d6d, #d92650);
+      color: #ffffff;
+      box-shadow: 0 12px 28px var(--red-glow);
+    }
+
+    /* Лог сделок */
+    .history-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12.5px;
+      animation: popIn 0.28s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .win { color: var(--green); font-weight: 800; }
+    .loss { color: var(--red); font-weight: 800; }
+    .pending { color: var(--cyan); font-weight: 700; }
+
+    /* Тост */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      background: rgba(20, 24, 38, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+      white-space: nowrap;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app">
+    <!-- ЭКРАН ВХОДА -->
+    <section id="loginScreen" class="screen active visible">
+      <div class="brand-header">
+        <div class="brand-badge">
+          <span class="pulse-dot"></span>
+          POCKET TERMINAL // MINI APP
+        </div>
+        <h1>PULSE SIGNAL ENGINE</h1>
+        <p class="subtitle">Подключи аккаунт Pocket Option, чтобы ловить отборные сетапы и заходить в сделку в одно касание.</p>
+      </div>
+
+      <div class="glass login-card">
+        <div class="field">
+          <label for="emailInput">E-mail аккаунта Pocket Option</label>
+          <input id="emailInput" class="input" type="email" placeholder="admin@pulse.club или trader@mail.com" autocomplete="username" />
+        </div>
+
+        <div class="field">
+          <label for="passwordInput">Пароль</label>
+          <input id="passwordInput" class="input" type="password" placeholder="Введите пароль" autocomplete="current-password" />
+        </div>
+
+        <button id="loginBtn" class="btn-primary">Войти в терминал</button>
+
+        <div class="hint-box">
+          Режим администратора: пароль <code>7777</code> открывает аккаунт с балансом <code>$10,000.00</code>. Для обычного теста подойдёт любой e-mail и пароль.
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН ТЕРМИНАЛА -->
+    <section id="terminalScreen" class="screen">
+      <div class="glass topbar">
+        <div class="user-info">
+          <div class="user-name">
+            <span id="userLabel">Trader</span>
+            <span id="roleBadge" class="role-pill">DEMO</span>
+          </div>
+          <div id="balanceDisplay" class="balance-val">$10,000.00</div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="mode-switch">
+            <button id="demoModeBtn" class="mode-btn demo active" type="button">DEMO</button>
+            <button id="realModeBtn" class="mode-btn real" type="button">REAL</button>
+          </div>
+          <button id="logoutBtn" class="btn-mini" type="button">Выход</button>
+        </div>
+      </div>
+
+      <div class="glass scanner-bar">
+        <div class="scanner-left">
+          <div class="radar"></div>
+          <span id="scannerText">Сканер подбирает лучший сетап...</span>
+        </div>
+        <button id="nextSignalBtn" class="btn-mini" type="button">Новый сигнал</button>
+      </div>
+
+      <div class="signal-border">
+        <div class="signal-card">
+          <div class="signal-top">
+            <div class="pair-wrap">
+              <span id="pairName" class="pair-title">EUR/USD</span>
+              <span id="pairType" class="otc-tag">OTC</span>
+            </div>
+            <span id="winrateTag" class="winrate-badge">Индекс сетапа: 88%</span>
+          </div>
+
+          <canvas id="chart" width="400" height="128"></canvas>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Направление</div>
+              <div id="dirValue" class="metric-value dir-call">CALL ↑</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Экспирация</div>
+              <div id="expValue" class="metric-value">3 мин</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Окно входа</div>
+              <div id="timerValue" class="metric-value">24 сек</div>
+            </div>
+          </div>
+
+          <div class="amount-row">
+            <div class="amount-presets">
+              <button class="preset-btn" data-amt="25" type="button">$25</button>
+              <button class="preset-btn active" data-amt="100" type="button">$100</button>
+              <button class="preset-btn" data-amt="250" type="button">$250</button>
+              <button class="preset-btn" data-amt="500" type="button">$500</button>
+            </div>
+            <div class="amount-input-wrap">
+              <span>$</span>
+              <input id="amountInput" type="number" min="1" step="1" value="100" />
+            </div>
+          </div>
+
+          <button id="executeTradeBtn" class="trade-btn call" type="button">
+            Войти в сделку · $100
+          </button>
+        </div>
+      </div>
+
+      <div class="glass history-card">
+        <div class="history-head">
+          <span>Сделки терминала</span>
+          <span id="statsSummary" style="color: var(--muted); font-size: 12px;">0 сделок</span>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="hint-box" style="text-align:center;">Нажми кнопку входа выше, чтобы открыть первую сделку.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const state = {
+      isAdmin: false,
+      email: '',
+      mode: 'DEMO',
+      balances: {
+        DEMO: 10000.0,
+        REAL: 1250.0
+      },
+      amount: 100,
+      timerLeft: 24,
+      tradesCount: 0,
+      winsCount: 0,
+      currentSignal: null,
+      candles: []
+    };
+
+    const signalsPool = [
+      { pair: 'EUR/USD', type: 'OTC', dir: 'CALL', exp: '3 мин', score: 89, payout: 0.92 },
+      { pair: 'GBP/JPY', type: 'OTC', dir: 'PUT', exp: '5 мин', score: 86, payout: 0.90 },
+      { pair: 'USD/CAD', type: 'FOREX', dir: 'CALL', exp: '3 мин', score: 84, payout: 0.88 },
+      { pair: 'AUD/USD', type: 'OTC', dir: 'PUT', exp: '2 мин', score: 91, payout: 0.93 },
+      { pair: 'EUR/GBP', type: 'OTC', dir: 'CALL', exp: '5 мин', score: 87, payout: 0.91 }
+    ];
+
+    const loginScreen = document.getElementById('loginScreen');
+    const terminalScreen = document.getElementById('terminalScreen');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userLabel = document.getElementById('userLabel');
+    const roleBadge = document.getElementById('roleBadge');
+    const balanceDisplay = document.getElementById('balanceDisplay');
+    const demoModeBtn = document.getElementById('demoModeBtn');
+    const realModeBtn = document.getElementById('realModeBtn');
+    const nextSignalBtn = document.getElementById('nextSignalBtn');
+    const pairName = document.getElementById('pairName');
+    const pairType = document.getElementById('pairType');
+    const winrateTag = document.getElementById('winrateTag');
+    const dirValue = document.getElementById('dirValue');
+    const expValue = document.getElementById('expValue');
+    const timerValue = document.getElementById('timerValue');
+    const amountInput = document.getElementById('amountInput');
+    const executeTradeBtn = document.getElementById('executeTradeBtn');
+    const historyList = document.getElementById('historyList');
+    const statsSummary = document.getElementById('statsSummary');
+    const scannerText = document.getElementById('scannerText');
+    const toastEl = document.getElementById('toast');
+    const canvas = document.getElementById('chart');
+    const ctx = canvas.getContext('2d');
+
+    function haptic(type = 'impact', style = 'medium') {
+      if (!tg || !tg.HapticFeedback) return;
+      if (type === 'impact') tg.HapticFeedback.impactOccurred(style);
+      if (type === 'notify') tg.HapticFeedback.notificationOccurred(style);
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    function formatMoney(val) {
+      return '$' + Number(val).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function switchScreen(hideEl, showEl) {
+      hideEl.classList.remove('visible');
+      setTimeout(() => {
+        hideEl.classList.remove('active');
+        showEl.classList.add('active');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => showEl.classList.add('visible'));
+        });
+      }, 220);
+    }
+
+    function generateCandles(dir) {
+      let price = 1.0842;
+      const list = [];
+      for (let i = 0; i < 24; i++) {
+        const drift = i > 17 ? (dir === 'CALL' ? 0.00035 : -0.00035) : (Math.random() - 0.5) * 0.00045;
+        const open = price;
+        const close = +(open + drift + (Math.random() - 0.5) * 0.0003).toFixed(5);
+        const high = +Math.max(open, close + Math.random() * 0.00025).toFixed(5);
+        const low = +Math.min(open, close - Math.random() * 0.00025).toFixed(5);
+        list.push({ open, close, high, low });
+        price = close;
+      }
+      return list;
+    }
+
+    function drawChart() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!state.candles.length) return;
+      const highs = state.candles.map(c => c.high);
+      const lows = state.candles.map(c => c.low);
+      const maxP = Math.max(...highs);
+      const minP = Math.min(...lows);
+      const span = Math.max(maxP - minP, 0.0001);
+
+      const padY = 14;
+      const stepX = (w - 28) / state.candles.length;
+
+      // Сетка
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) {
+        const y = (h / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      state.candles.forEach((c, idx) => {
+        const x = 14 + idx * stepX + stepX * 0.5;
+        const yHigh = padY + (1 - (c.high - minP) / span) * (h - padY * 2);
+        const yLow = padY + (1 - (c.low - minP) / span) * (h - padY * 2);
+        const yOpen = padY + (1 - (c.open - minP) / span) * (h - padY * 2);
+        const yClose = padY + (1 - (c.close - minP) / span) * (h - padY * 2);
+
+        const isBull = c.close >= c.open;
+        const color = isBull ? '#19e69b' : '#ff4d6d';
+
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, yHigh);
+        ctx.lineTo(x, yLow);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        const bodyTop = Math.min(yOpen, yClose);
+        const bodyH = Math.max(Math.abs(yClose - yOpen), 3);
+        ctx.fillRect(x - stepX * 0.28, bodyTop, stepX * 0.56, bodyH);
+      });
+    }
+
+    function pickNextSignal() {
+      const idx = Math.floor(Math.random() * signalsPool.length);
+      state.currentSignal = signalsPool[idx];
+      state.timerLeft = 25;
+      state.candles = generateCandles(state.currentSignal.dir);
+
+      const s = state.currentSignal;
+      pairName.textContent = s.pair;
+      pairType.textContent = s.type;
+      winrateTag.textContent = `Индекс сетапа: ${s.score}%`;
+      expValue.textContent = s.exp;
+      timerValue.textContent = `${state.timerLeft} сек`;
+
+      const isCall = s.dir === 'CALL';
+      dirValue.textContent = isCall ? 'CALL ↑' : 'PUT ↓';
+      dirValue.className = 'metric-value ' + (isCall ? 'dir-call' : 'dir-put');
+
+      executeTradeBtn.className = 'trade-btn ' + (isCall ? 'call' : 'put');
+      updateTradeButtonLabel();
+      drawChart();
+    }
+
+    function updateTradeButtonLabel() {
+      if (!state.currentSignal) return;
+      const arrow = state.currentSignal.dir === 'CALL' ? '↑' : '↓';
+      executeTradeBtn.textContent = `Войти ${state.currentSignal.dir} ${arrow} · ${formatMoney(state.amount)}`;
+    }
+
+    function refreshBalanceUI() {
+      balanceDisplay.textContent = formatMoney(state.balances[state.mode]);
+      demoModeBtn.classList.toggle('active', state.mode === 'DEMO');
+      realModeBtn.classList.toggle('active', state.mode === 'REAL');
+    }
+
+    function updateStatsUI() {
+      const wr = state.tradesCount ? Math.round((state.winsCount / state.tradesCount) * 100) : 0;
+      statsSummary.textContent = `${state.tradesCount} сделок · WR ${wr}%`;
+    }
+
+    loginBtn.addEventListener('click', () => {
+      const rawEmail = emailInput.value.trim() || 'trader@pocket.io';
+      const rawPass = passwordInput.value.trim();
+
+      state.email = rawEmail;
+      state.isAdmin = rawPass === '7777';
+
+      if (state.isAdmin) {
+        state.mode = 'DEMO';
+        state.balances.DEMO = 10000.0;
+        userLabel.textContent = 'ADMIN';
+        roleBadge.textContent = 'ADMIN · 10K';
+        showToast('Вход выполнен: админ-аккаунт $10,000.00');
+      } else {
+        userLabel.textContent = rawEmail.split('@')[0];
+        roleBadge.textContent = state.mode;
+        showToast('Аккаунт подключён к терминалу');
+      }
+
+      haptic('notify', 'success');
+      refreshBalanceUI();
+      pickNextSignal();
+      switchScreen(loginScreen, terminalScreen);
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      haptic('impact', 'light');
+      switchScreen(terminalScreen, loginScreen);
+    });
+
+    demoModeBtn.addEventListener('click', () => {
+      state.mode = 'DEMO';
+      haptic('impact', 'light');
+      refreshBalanceUI();
+      showToast('Переключено на DEMO-счёт');
+    });
+
+    realModeBtn.addEventListener('click', () => {
+      state.mode = 'REAL';
+      haptic('impact', 'light');
+      refreshBalanceUI();
+      showToast('Переключено на REAL-счёт');
+    });
+
+    nextSignalBtn.addEventListener('click', () => {
+      haptic('impact', 'medium');
+      scannerText.textContent = 'Пересчёт фильтров и волатильности...';
+      setTimeout(() => {
+        pickNextSignal();
+        scannerText.textContent = 'Найден сильный сетап по фильтрам';
+      }, 220);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.amount = Math.max(1, Number(btn.dataset.amt) || 100);
+        amountInput.value = state.amount;
+        haptic('impact', 'light');
+        updateTradeButtonLabel();
+      });
+    });
+
+    amountInput.addEventListener('input', () => {
+      state.amount = Math.max(1, Number(amountInput.value) || 1);
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.amt) === state.amount);
+      });
+      updateTradeButtonLabel();
+    });
+
+    executeTradeBtn.addEventListener('click', () => {
+      const s = state.currentSignal;
+      if (!s) return;
+      const amt = state.amount;
+      const currentBal = state.balances[state.mode];
+
+      if (amt > currentBal) {
+        haptic('notify', 'error');
+        showToast('Недостаточно средств на выбранном счёте');
+        return;
+      }
+
+      haptic('impact', 'heavy');
+      state.balances[state.mode] = +(currentBal - amt).toFixed(2);
+      refreshBalanceUI();
+
+      if (state.tradesCount === 0) historyList.innerHTML = '';
+      state.tradesCount += 1;
+
+      const row = document.createElement('div');
+      row.className = 'history-item';
+      row.innerHTML = `
+        <div>
+          <strong>${s.pair}</strong>
+          <span style="color:var(--muted); margin-left:6px;">${s.dir} · ${formatMoney(amt)}</span>
+        </div>
+        <span class="pending">В сделке...</span>
+      `;
+      historyList.prepend(row);
+      updateStatsUI();
+      showToast(`Сделка ${s.pair} ${s.dir} открыта (${state.mode})`);
+
+      // Имитация закрытия сделки через 2.2 сек для визуального теста
+      setTimeout(() => {
+        const isWin = Math.random() < (s.score / 100) * 0.72;
+        const statusEl = row.querySelector('span:last-child');
+        if (isWin) {
+          const profit = +(amt * (1 + s.payout)).toFixed(2);
+          state.balances[state.mode] = +(state.balances[state.mode] + profit).toFixed(2);
+          state.winsCount += 1;
+          statusEl.className = 'win';
+          statusEl.textContent = `+${formatMoney(profit - amt)}`;
+          haptic('notify', 'success');
+        } else {
+          statusEl.className = 'loss';
+          statusEl.textContent = `-${formatMoney(amt)}`;
+          haptic('notify', 'warning');
+        }
+        refreshBalanceUI();
+        updateStatsUI();
+      }, 2200);
+    });
+
+    setInterval(() => {
+      if (!terminalScreen.classList.contains('active') || !state.currentSignal) return;
+      state.timerLeft -= 1;
+      if (state.timerLeft <= 0) {
+        pickNextSignal();
+      } else {
+        timerValue.textContent = `${state.timerLeft} сек`;
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
